@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INFINITY DZ ROLEPLAY</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- خلفية الفيديو -->
+  <div class="video-background">
+    <div id="youtube-player"></div>
+  </div>
+
+  <div class="background-overlay"></div>
+
+  <!-- زر التحكم بالصوت -->
+  <div class="music-control" onclick="toggleVideoSound()">
+    <i id="music-icon" class="fa-solid fa-volume-xmark"></i>
+    <span id="music-text">UNMUTE</span>
+  </div>
+
+  <main class="hero-card">
+    <div class="card-glow"></div>
+    
+    <!-- الشعار والعنوان -->
+    <header class="brand-header">
+      <div class="logo-badge"><i class="fa-solid fa-infinity"></i></div>
+      <h1 class="logo-title">INFINITY <span class="highlight">DZRP</span></h1>
+      <p class="tagline">YOUR STORY • YOUR CITY • YOUR INFINITY</p>
+    </header>
+
+    <!-- حالة السيرفر -->
+    <div class="online-status">
+      <span class="pulse-dot"></span>
+      <span class="status-label">SERVER ONLINE</span>
+      <div class="player-pill">
+        <i class="fa-solid fa-users"></i>
+        <span id="players">87</span>/<span id="max-players">128</span>
+      </div>
+    </div>
+
+    <!-- قائمة الأزرار الفخمة -->
+    <div class="action-grid">
+      <a href="https://cfx.re/join/77.83.242.186:30120" target="_blank" class="btn btn-primary">
+        <div class="btn-content">
+          <i class="fa-solid fa-play"></i>
+          <span>PLAY NOW</span>
+        </div>
+        <div class="btn-shine"></div>
+      </a>
+
+      <button class="btn btn-glass copy-btn" onclick="copyIP()">
+        <i class="fa-regular fa-copy" id="copy-icon"></i>
+        <span id="copy-text">COPY SERVER IP</span>
+      </button>
+
+      <div class="btn-row">
+        <a href="https://discord.gg/mhaC2XxkG" target="_blank" class="btn btn-glass">
+          <i class="fa-brands fa-discord"></i> DISCORD
+        </a>
+        <a href="rules.html" class="btn btn-glass">
+          <i class="fa-solid fa-book-bookmark"></i> RULES
+        </a>
+      </div>
+    </div>
+
+    <!-- معاينة التريلر -->
+    <div class="trailers-container">
+      <div class="trailer-card" onclick="openVideoModal('https://www.youtube.com/embed/pAFfZNtUOtU')">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>POLICE TRAILER</span>
+      </div>
+      <div class="trailer-card" onclick="openVideoModal('https://www.youtube.com/embed/Q0gHZ0OwECA')">
+        <i class="fa-solid fa-truck-medical"></i>
+        <span>EMS TRAILER</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal الفيديو -->
+  <div id="video-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeVideoModal()">&times;</span>
+      <iframe id="modal-iframe" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    let player;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('youtube-player', {
+        videoId: 'yz3VUMpdjfE',
+        playerVars: {
+          'autoplay': 1,
+          'controls': 0,
+          'loop': 1,
+          'playlist': 'yz3VUMpdjfE',
+          'mute': 1,
+          'enablejsapi': 1,
+          'playsinline': 1
+        },
+        events: {
+          'onReady': (e) => e.target.playVideo()
+        }
+      });
+    }
+
+    function toggleVideoSound() {
+      const icon = document.getElementById('music-icon');
+      const text = document.getElementById('music-text');
+
+      if (player && player.isMuted) {
+        if (player.isMuted()) {
+          player.unMute();
+          player.setVolume(80);
+          icon.className = 'fa-solid fa-volume-high';
+          icon.style.color = '#ff1a3c';
+          text.textContent = 'MUTE';
+        } else {
+          player.mute();
+          icon.className = 'fa-solid fa-volume-xmark';
+          icon.style.color = '#888';
+          text.textContent = 'UNMUTE';
+        }
+      }
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        if(data.online) {
+          document.getElementById('players').textContent = data.players;
+          document.getElementById('max-players').textContent = data.maxPlayers;
+        }
+      } catch(e){}
+    }
+    fetchStatus();
+    setInterval(fetchStatus, 15000);
+
+    function copyIP() {
+      const ip = "77.83.242.186:30120";
+      navigator.clipboard.writeText(ip).then(() => {
+        const copyText = document.getElementById('copy-text');
+        const copyIcon = document.getElementById('copy-icon');
+        
+        copyText.textContent = "COPIED TO CLIPBOARD!";
+        copyIcon.className = "fa-solid fa-check";
+        copyIcon.style.color = "#ff1a3c";
+
+        setTimeout(() => {
+          copyText.textContent = "COPY SERVER IP";
+          copyIcon.className = "fa-regular fa-copy";
+          copyIcon.style.color = "#fff";
+        }, 2000);
+      });
+    }
+
+    function openVideoModal(url) {
+      document.getElementById('modal-iframe').src = url + "?autoplay=1";
+      document.getElementById('video-modal').style.display = 'flex';
+    }
+    function closeVideoModal() {
+      document.getElementById('modal-iframe').src = "";
+      document.getElementById('video-modal').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
